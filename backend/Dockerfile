@@ -1,9 +1,10 @@
-FROM node:20-alpine
+# Backend Dockerfile
+FROM node:20
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install --production
+RUN npm ci
 
 COPY prisma ./prisma/
 RUN npx prisma generate

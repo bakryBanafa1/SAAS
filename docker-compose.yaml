@@ -2,13 +2,8 @@ version: '3.8'
 
 services:
 
-  # ============================================
-  # Backend API
-  # ============================================
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    build: ./backend
     container_name: whatsapp_backend
     restart: always
     ports:
@@ -28,27 +23,16 @@ services:
     volumes:
       - db_data:/app/data
       - uploads:/app/uploads
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
     networks:
       - whatsapp_network
 
-  # ============================================
-  # Frontend Web
-  # ============================================
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: whatsapp_frontend:latest
+    build: ./frontend
     container_name: whatsapp_frontend
     restart: always
     ports:
       - "8080:80"
-    environment:
-      - VITE_API_URL=/api
     depends_on:
       - backend
     networks:
