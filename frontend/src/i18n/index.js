@@ -1,0 +1,52 @@
+export const translations = {
+  en: {
+    dashboard: 'Dashboard',
+    instances: 'Instances',
+    contacts: 'Contacts',
+    messages: 'Messages',
+    prompts: 'AI Prompts',
+    workflows: 'Workflows',
+    broadcasts: 'Broadcasts',
+    analytics: 'Analytics',
+    settings: 'Settings',
+    logout: 'Logout',
+    save: 'Save',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    edit: 'Edit',
+    add: 'Add',
+    search: 'Search',
+    loading: 'Loading...',
+    noData: 'No data available',
+    success: 'Success',
+    error: 'Error',
+    confirm: 'Confirm',
+  },
+  ar: {
+    dashboard: 'لوحة التحكم',
+    instances: 'الجولات',
+    contacts: 'جهات الاتصال',
+    messages: 'الرسائل',
+    prompts: 'الذكاء الاصطناعي',
+    workflows: 'أتمتة العمل',
+    broadcasts: 'البث',
+    analytics: 'التحليلات',
+    settings: 'الإعدادات',
+    logout: 'تسجيل الخروج',
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    delete: 'حذف',
+    edit: 'تعديل',
+    add: 'إضافة',
+    search: 'البحث',
+    loading: 'جاري التحميل...',
+    noData: 'لا توجد بيانات',
+    success: 'نجاح',
+    error: 'خطأ',
+    confirm: 'تأكيد',
+  }
+};
+
+export function t(key, lang = 'en') {
+  return translations[lang]?.[key] || translations.en[key] || key;
+}

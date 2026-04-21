@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String           @id @default(uuid())
+  email                String           @unique
+  password             String
+  name                 String
+  avatar               String?
+  role                 String           @default("user")
+  subscriptionTier     String           @default("free")
+  subscriptionExpires  DateTime?
+  maxInstances         Int              @default(1)
+  maxContacts          Int              @default(100)
+  maxMessages          Int              @default(1000)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  lastLoginAt          DateTime?
+  isActive             Boolean          @default(true)
+  refreshToken         String?
+
+  instances            Instance[]
+  prompts              Prompt[]
+  workflows            Workflow[]
+  broadcasts           Broadcast[]
+  contacts             Contact[]
+}
+
+model Instance {
+  id                String     @id @default(uuid())
+  userId            String
+  name              String
+  evolutionInstance String     @unique
+  evolutionToken    String
+  status            String     @default("disconnected")
+  qrCode            String?
+  qrCodeUpdatedAt   DateTime?
+  phoneNumber       String?
+  profilePicture    String?
+  webhookUrl        String?
+  typingSimulator   Boolean    @default(true)
+  AIEnabled         Boolean    @default(false)
+  aiPromptId        String?
+  lastConnectedAt   DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  user              User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contacts          Contact[]
+  messages          Message[]
+  broadcasts        Broadcast[]
+  aiConversations   AiConversation[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Contact {
+  id              String     @id @default(uuid())
+  userId          String
+  instanceId      String
+  name            String
+  phone           String
+  email           String?
+  company         String?
+  tags            String     @default("[]")
+  customFields    String     @default("{}")
+  notes           String?
+  totalMessages   Int        @default(0)
+  lastMessageAt   DateTime?
+  isBlocked       Boolean    @default(false)
+  isStarred       Boolean    @default(false)
+  source          String     @default("manual")
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  instance        Instance   @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  messages        Message[]
+
+  @@unique([instanceId, phone])
+  @@index([userId])
+  @@index([phone])
+  @@index([tags])
+}
+
+model Message {
+  id            String     @id @default(uuid())
+  instanceId    String
+  contactId     String
+  direction     String
+  content       String
+  messageId     String?
+  status        String     @default("pending")
+  messageType   String     @default("text")
+  mediaUrl      String?
+  mediaMimeType String?
+  isAIGenerated Boolean    @default(false)
+  aiPromptId    String?
+  createdAt     DateTime   @default(now())
+
+  instance      Instance   @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  contact       Contact    @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([instanceId])
+  @@index([contactId])
+  @@index([createdAt])
+  @@index([direction])
+}
+
+model Prompt {
+  id           String    @id @default(uuid())
+  userId       String
+  name         String
+  description  String?
+  systemPrompt String
+  model        String    @default("gpt-4")
+  temperature  Float     @default(0.7)
+  maxTokens    Int       @default(500)
+  topP         Float     @default(1.0)
+  presencePenalty Float  @default(0.0)
+  frequencyPenalty Float @default(0.0)
+  isActive     Boolean   @default(true)
+  isDefault    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aiConversations  AiConversation[]
+
+  @@index([userId])
+  @@index([isActive])
+}
+
+model AiConversation {
+  id          String   @id @default(uuid())
+  instanceId  String
+  contactId   String
+  promptId    String
+  messages    String   @default("[]")
+  tokensUsed  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  instance    Instance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  prompt      Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@index([instanceId, contactId])
+}
+
+model Workflow {
+  id               String   @id @default(uuid())
+  userId           String
+  name             String
+  description      String?
+  n8nWebhookUrl    String?
+  triggerType      String   @default("webhook")
+  triggerEvent     String?
+  config           String   @default("{}")
+  headers          String   @default("{}")
+  isActive         Boolean  @default(true)
+  lastTriggeredAt  DateTime?
+  triggerCount     Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isActive])
+}
+
+model Broadcast {
+  id                String   @id @default(uuid())
+  userId            String
+  instanceId        String
+  name              String
+  messageTemplate   String
+  mediaUrl          String?
+  contactFilter     String   @default("{}")
+  status            String   @default("draft")
+  scheduledAt       DateTime?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  totalContacts     Int      @default(0)
+  sentCount         Int      @default(0)
+  failedCount       Int      @default(0)
+  deliveryRate      Float    @default(0)
+  delayBetween      Int      @default(5)
+  batchSize         Int      @default(10)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  instance          Instance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Analytics {
+  id              String   @id @default(uuid())
+  instanceId      String
+  date            DateTime
+  messagesSent    Int      @default(0)
+  messagesReceived Int     @default(0)
+  activeContacts  Int      @default(0)
+  aiReplies       Int      @default(0)
+  uniqueContacts  Int      @default(0)
+  avgResponseTime Float    @default(0)
+  createdAt       DateTime @default(now())
+
+  @@unique([instanceId, date])
+  @@index([instanceId])
+}
